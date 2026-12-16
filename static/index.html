@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolkit Dokumen Offline</title>
+<style>
+  :root { --merah:#e0362c; --biru:#1f5fbf; --abu:#5b6470; --bg:#f4f6fa; --kartu:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; background:var(--bg); color:#1d2430; }
+  header { background:#fff; border-bottom:1px solid #e3e7ee; padding:16px 28px; display:flex; align-items:center; gap:14px; }
+  header h1 { font-size:20px; margin:0; }
+  header span { color:var(--abu); font-size:13px; }
+  .status { margin-left:auto; font-size:12px; color:var(--abu); }
+  nav { display:flex; flex-wrap:wrap; gap:8px; padding:18px 28px 0; }
+  nav button { border:1px solid #d5dbe5; background:#fff; padding:10px 16px; border-radius:10px; cursor:pointer; font-size:14px; }
+  nav button.aktif { border-color:var(--biru); color:var(--biru); box-shadow:0 0 0 2px #dbe7fb inset; font-weight:600; }
+  main { padding:18px 28px 40px; }
+  .kartu { background:var(--kartu); border:1px solid #e3e7ee; border-radius:14px; padding:24px; max-width:760px; }
+  .kartu h2 { margin:0 0 6px; font-size:18px; }
+  .kartu p.desk { margin:0 0 18px; color:var(--abu); font-size:14px; line-height:1.5; }
+  .drop { border:2px dashed #c3cad6; border-radius:12px; padding:28px; text-align:center; color:var(--abu); background:#fafbfd; }
+  .drop input { margin-top:10px; }
+  .baris { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+  select { padding:8px 10px; border-radius:8px; border:1px solid #c9d0dc; font-size:14px; }
+  button.aksi { background:var(--merah); color:#fff; border:0; padding:11px 22px; border-radius:10px; font-size:15px; cursor:pointer; font-weight:600; }
+  button.aksi:disabled { opacity:.5; cursor:wait; }
+  .hasil { margin-top:18px; padding:14px 16px; border-radius:10px; font-size:14px; display:none; }
+  .hasil.ok { display:block; background:#e9f7ee; color:#17663a; }
+  .hasil.galat { display:block; background:#fdecea; color:#9b1c14; }
+  .hasil a { color:#17663a; font-weight:600; }
+  .cek { margin-top:12px; font-size:13px; color:var(--abu); }
+  label.opsi { font-size:14px; display:flex; align-items:center; gap:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Toolkit Dokumen Offline</h1>
+  <span>semua proses berjalan di komputer ini</span>
+  <div class="status" id="status"></div>
+</header>
+
+<nav>
+  <button class="tab aktif" data-tab="docx">Foto → Word (.docx)</button>
+  <button class="tab" data-tab="xlsx">Foto tabel → Excel (.xlsx)</button>
+  <button class="tab" data-tab="pptx">Foto slide → PowerPoint (.pptx)</button>
+  <button class="tab" data-tab="kpdf">Kompres PDF</button>
+  <button class="tab" data-tab="kgbr">Kompres gambar</button>
+  <button class="tab" data-tab="md">Dokumen → Markdown</button>
+  <button class="tab" data-tab="pdocx">PDF → Word (.docx)</button>
+  <button class="tab" data-tab="pxlsx">PDF → Excel (.xlsx)</button>
+</nav>
+
+<main>
+  <!-- Foto -> Word -->
+  <section class="kartu panel" id="p-docx">
+    <h2>Foto dokumen Word → file .docx</h2>
+    <p class="desk">Unggah foto halaman dokumen (boleh lebih dari satu, urutkan dari halaman pertama). Teks dibaca dengan OCR bahasa Indonesia dan Inggris, lalu disusun menjadi paragraf Word yang bisa diedit.</p>
+    <form data-url="/api/foto-docx" data-multi="1">
+      <div class="drop"><div>Pilih foto (JPG, PNG, TIFF, BMP, WEBP)</div><input type="file" name="berkas" accept="image/*" multiple required></div>
+      <div class="baris"><button class="aksi" type="submit">Konversi ke Word</button></div>
+    </form>
+  </section>
+
+  <!-- Foto tabel -> Excel -->
+  <section class="kartu panel" id="p-xlsx" hidden>
+    <h2>Foto tabel → file .xlsx</h2>
+    <p class="desk">Unggah foto satu tabel. Tabel dideteksi otomatis (dengan atau tanpa garis) dan tiap tabel menjadi sheet Excel sendiri. Jika tidak ada tabel terdeteksi, teks dipecah per kolom ke sheet "Teks". Hasil perlu dicek karena foto miring atau buram bisa salah baca.</p>
+    <form data-url="/api/foto-xlsx">
+      <div class="drop"><div>Pilih satu foto tabel</div><input type="file" name="berkas" accept="image/*" required></div>
+      <div class="baris"><button class="aksi" type="submit">Konversi ke Excel</button></div>
+    </form>
+  </section>
+
+  <!-- Foto slide -> PPTX -->
+  <section class="kartu panel" id="p-pptx" hidden>
+    <h2>Foto / JPG slide → file .pptx</h2>
+    <p class="desk">Unggah gambar slide (hasil ekspor PPT ke JPG). Setiap gambar menjadi satu slide 16:9 dengan gambar utuh di tengah. Teks hasil OCR disimpan di catatan pembicara agar bisa dicari dan disalin.</p>
+    <form data-url="/api/foto-pptx" data-multi="1">
+      <div class="drop"><div>Pilih gambar slide (urut sesuai nomor slide)</div><input type="file" name="berkas" accept="image/*" multiple required></div>
+      <div class="baris">
+        <label class="opsi"><input type="checkbox" name="catatan_ocr" value="1" checked> Simpan teks OCR di catatan pembicara</label>
+        <button class="aksi" type="submit">Konversi ke PowerPoint</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Kompres PDF -->
+  <section class="kartu panel" id="p-kpdf" hidden>
+    <h2>Kompres ukuran PDF</h2>
+    <p class="desk">Mengecilkan ukuran PDF dengan Ghostscript. Teks tetap bisa dipilih dan dicari. Pilih preset sesuai kebutuhan.</p>
+    <form data-url="/api/kompres-pdf" data-kompres="1">
+      <div class="drop"><div>Pilih satu file PDF</div><input type="file" name="berkas" accept="application/pdf" required></div>
+      <div class="baris">
+        <select name="preset">
+          <option value="seimbang">Seimbang (disarankan, ~150 dpi)</option>
+          <option value="kualitas">Kualitas tinggi (~300 dpi)</option>
+          <option value="kecil">Paling kecil (~72 dpi)</option>
+        </select>
+        <button class="aksi" type="submit">Kompres PDF</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Kompres gambar -->
+  <section class="kartu panel" id="p-kgbr" hidden>
+    <h2>Kompres ukuran gambar / foto</h2>
+    <p class="desk">Mengecilkan resolusi dan kualitas JPEG. Format tetap sama (JPG tetap JPG, PNG tetap PNG). Untuk foto, mode seimbang biasanya sudah tampak sama bagus dengan ukuran jauh lebih kecil.</p>
+    <form data-url="/api/kompres-gambar" data-kompres="1">
+      <div class="drop"><div>Pilih satu gambar</div><input type="file" name="berkas" accept="image/*" required></div>
+      <div class="baris">
+        <select name="preset">
+          <option value="seimbang">Seimbang (disarankan)</option>
+          <option value="kualitas">Kualitas tinggi</option>
+          <option value="kecil">Paling kecil</option>
+        </select>
+        <label class="opsi">atau target ukuran akhir:
+          <input type="number" name="target_kb" min="1" step="1" placeholder="contoh 200" style="width:110px;padding:7px;border-radius:8px;border:1px solid #c9d0dc"> KB
+        </label>
+        <button class="aksi" type="submit">Kompres gambar</button>
+      </div>
+      <p class="cek">Jika target KB diisi, preset diabaikan dan aplikasi mencari kualitas terbaik yang ukurannya tidak melebihi target. PNG akan disimpan sebagai JPG karena format PNG tidak bisa diatur ukurannya.</p>
+    </form>
+  </section>
+
+  <!-- Dokumen -> Markdown -->
+  <section class="kartu panel" id="p-md" hidden>
+    <h2>PDF, Word, Excel, PowerPoint → Markdown</h2>
+    <p class="desk">Mengubah dokumen menjadi file .md. Gambar di dalamnya disimpan ke folder terpisah. Jika memilih lebih dari satu file, hasilnya dikemas dalam satu file ZIP. Format yang didukung: PDF, DOCX, DOC, XLSX, XLS, PPTX. PPT lama perlu disimpan ulang sebagai PPTX.</p>
+    <form data-url="/api/ke-markdown" data-multi="1">
+      <div class="drop"><div>Pilih satu atau beberapa dokumen</div><input type="file" name="berkas" accept=".pdf,.docx,.doc,.xlsx,.xls,.pptx" multiple required></div>
+      <div class="baris"><button class="aksi" type="submit">Konversi ke Markdown</button></div>
+    </form>
+  </section>
+
+  <!-- PDF -> DOCX -->
+  <section class="kartu panel" id="p-pdocx" hidden>
+    <h2>PDF → file .docx</h2>
+    <p class="desk">Teks PDF dipindah ke paragraf Word, dan tabel dibuat sebagai tabel Word. Halaman hasil scan (tanpa teks) dibaca dengan OCR. Hasil PDF yang kompleks mungkin perlu dirapikan manual.</p>
+    <form data-url="/api/pdf-docx">
+      <div class="drop"><div>Pilih satu file PDF</div><input type="file" name="berkas" accept="application/pdf" required></div>
+      <div class="baris"><button class="aksi" type="submit">Konversi ke Word</button></div>
+    </form>
+  </section>
+
+  <!-- PDF -> XLSX -->
+  <section class="kartu panel" id="p-pxlsx" hidden>
+    <h2>PDF → file .xlsx</h2>
+    <p class="desk">Setiap tabel di PDF menjadi sheet Excel sendiri. Halaman tanpa tabel dipecah per kolom dari teksnya, dan halaman scan dibaca dengan OCR.</p>
+    <form data-url="/api/pdf-xlsx">
+      <div class="drop"><div>Pilih satu file PDF</div><input type="file" name="berkas" accept="application/pdf" required></div>
+      <div class="baris"><button class="aksi" type="submit">Konversi ke Excel</button></div>
+    </form>
+  </section>
+
+  <div class="kartu hasil" id="hasil" style="max-width:760px;margin-top:14px"></div>
+</main>
+
+<script>
+const tabs = document.querySelectorAll('.tab');
+tabs.forEach(b => b.addEventListener('click', () => {
+  tabs.forEach(x => x.classList.toggle('aktif', x === b));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab);
+  document.getElementById('hasil').className = 'kartu hasil';
+}));
+
+function ukuran(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  return (n/1024/1024).toFixed(2) + ' MB';
+}
+
+document.querySelectorAll('form').forEach(form => {
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = form.querySelector('button.aksi');
+    const out = document.getElementById('hasil');
+    btn.disabled = true; const teksAsli = btn.textContent; btn.textContent = 'Memproses… (bisa beberapa menit)';
+    out.className = 'kartu hasil'; out.textContent = '';
+    try {
+      const fd = new FormData(form);
+      if (!form.dataset.multi) { /* satu file */ }
+      const r = await fetch(form.dataset.url, { method: 'POST', body: fd });
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({galat: 'Gagal memproses.'}));
+        throw new Error(j.galat || 'Gagal memproses.');
+      }
+      const blob = await r.blob();
+      const nama = (r.headers.get('content-disposition') || '').match(/filename="?([^";]+)"?/);
+      const url = URL.createObjectURL(blob);
+      let teks = 'Berhasil. ';
+      const awal = +r.headers.get('X-Ukuran-Awal'), akhir = +r.headers.get('X-Ukuran-Akhir');
+      if (awal && akhir) {
+        const persen = Math.max(0, Math.round((1 - akhir/awal) * 100));
+        teks += `Ukuran ${ukuran(awal)} → ${ukuran(akhir)} (hemat ${persen}%). `;
+      }
+      if (r.headers.get('X-Tercapai') === '0') teks += 'Target belum tercapai. ';
+      if (r.headers.get('X-Catatan')) teks += r.headers.get('X-Catatan') + ' ';
+      out.className = 'kartu hasil ok';
+      out.innerHTML = teks + `<a href="${url}" download="${nama ? nama[1] : 'hasil'}">Unduh hasil</a>`;
+    } catch (err) {
+      out.className = 'kartu hasil galat';
+      out.textContent = 'Gagal: ' + err.message;
+    } finally {
+      btn.disabled = false; btn.textContent = teksAsli;
+    }
+  });
+});
+
+fetch('/api/status').then(r => r.json()).then(s => {
+  const pesan = [];
+  pesan.push(s.tesseract ? 'OCR: siap' : 'OCR: tesseract belum terpasang');
+  pesan.push(s.ghostscript ? 'PDF: siap' : 'PDF: Ghostscript belum terpasang');
+  document.getElementById('status').textContent = pesan.join(' · ');
+}).catch(() => {});
+</script>
+</body>
+</html>

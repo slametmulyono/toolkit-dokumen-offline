@@ -1,0 +1,11 @@
+flask>=3.0
+pytesseract>=0.3.10
+pillow>=10.0
+numpy>=1.26
+python-docx>=1.1
+python-pptx>=1.0
+openpyxl>=3.1
+pdfplumber>=0.11
+mammoth>=1.8
+markdownify>=1.0
+xlrd>=2.0
